@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Flight Simulator</title>
+<style>
+  body { margin: 0; overflow: hidden; background: skyblue; }
+  canvas { display: block; background: #87ceeb; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let plane = {
+    x: canvas.width/2,
+    y: canvas.height/2,
+    width: 60,
+    height: 30,
+    speed: 5,
+    angle: 0
+};
+
+let keys = {};
+
+// Handle keyboard input
+window.addEventListener('keydown', (e) => keys[e.key] = true);
+window.addEventListener('keyup', (e) => keys[e.key] = false);
+
+function update() {
+    if (keys['ArrowUp']) plane.y -= plane.speed;
+    if (keys['ArrowDown']) plane.y += plane.speed;
+    if (keys['ArrowLeft']) plane.x -= plane.speed;
+    if (keys['ArrowRight']) plane.x += plane.speed;
+
+    // Keep plane on screen
+    plane.x = Math.max(0, Math.min(canvas.width - plane.width, plane.x));
+    plane.y = Math.max(0, Math.min(canvas.height - plane.height, plane.y));
+}
+
+function drawPlane() {
+    ctx.save();
+    ctx.translate(plane.x + plane.width/2, plane.y + plane.height/2);
+    ctx.rotate(plane.angle);
+    ctx.fillStyle = 'red';
+    ctx.beginPath();
+    ctx.moveTo(-plane.width/2, -plane.height/2);
+    ctx.lineTo(plane.width/2, 0);
+    ctx.lineTo(-plane.width/2, plane.height/2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+function gameLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    update();
+    drawPlane();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+</body>
+</html>
